@@ -1,0 +1,46 @@
+{
+  "projects": [
+    {
+      "name": "Atlas Client Portal",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Client review completed; the team is polishing the onboarding flow.",
+      "priority": "High"
+    },
+    {
+      "name": "Northstar Analytics",
+      "owner": "Jordan Lee",
+      "status": "In progress",
+      "recentActivity": "Usage dashboard prototype shared with stakeholders yesterday.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Evergreen Migration",
+      "owner": "Sam Rivera",
+      "status": "At risk",
+      "recentActivity": "Data validation surfaced two dependencies; owners are aligning on a fix.",
+      "priority": "High"
+    },
+    {
+      "name": "Community Launch",
+      "owner": "Avery Patel",
+      "status": "Planning",
+      "recentActivity": "Kickoff notes and first-pass launch milestones are ready for review.",
+      "priority": "Low"
+    },
+    {
+      "name": "Mobile Check-in",
+      "owner": "Taylor Brooks",
+      "status": "On track",
+      "recentActivity": "Accessibility testing passed; release candidate is queued for QA.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Partner Connect",
+      "owner": "Casey Morgan",
+      "status": "In progress",
+      "recentActivity": "API integration is complete and the partner sandbox is ready to test.",
+      "priority": "Low"
+    }
+  ]
+}

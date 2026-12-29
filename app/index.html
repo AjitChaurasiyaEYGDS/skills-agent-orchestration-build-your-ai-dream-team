@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7fb">
+    <meta name="description" content="A clear, at-a-glance view of project progress, ownership, and priorities.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <a class="brand" href="./index.html" aria-label="Project Pulse home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" focusable="false">
+              <path d="M5 17h5l3-8 5 15 3-7h6"></path>
+              <circle cx="5" cy="17" r="1.5"></circle>
+              <circle cx="27" cy="17" r="1.5"></circle>
+            </svg>
+          </span>
+          <span>Project <strong>Pulse</strong></span>
+        </a>
+        <span class="header-note"><span class="live-dot" aria-hidden="true"></span>Team overview</span>
+      </header>
+
+      <section class="dashboard-intro" aria-labelledby="page-title">
+        <div class="intro-copy">
+          <p class="eyebrow">PORTFOLIO OVERVIEW <span aria-hidden="true">/</span> MONA'S TEAM</p>
+          <h1 id="page-title">The work, <span>in motion.</span></h1>
+          <p class="intro-description">A clear view of what’s moving, who’s on it, and where to focus next.</p>
+        </div>
+        <div class="refresh-note">
+          <span class="refresh-icon" aria-hidden="true">↻</span>
+          <span>Project snapshot</span>
+        </div>
+      </section>
+
+      <section class="overview" aria-label="Project overview">
+        <div class="overview-item">
+          <span class="overview-icon icon-projects" aria-hidden="true">▦</span>
+          <div><strong data-total-projects>—</strong><span>Projects tracked</span></div>
+        </div>
+        <div class="overview-item">
+          <span class="overview-icon icon-priority" aria-hidden="true">↑</span>
+          <div><strong data-high-priority>—</strong><span>High priority</span></div>
+        </div>
+        <div class="overview-item">
+          <span class="overview-icon icon-attention" aria-hidden="true">!</span>
+          <div><strong data-needs-attention>—</strong><span>Need attention</span></div>
+        </div>
+        <p class="overview-footnote">Across your active portfolio</p>
+      </section>
+
+      <section aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">YOUR PORTFOLIO</p>
+            <h2 id="projects-heading">Projects</h2>
+          </div>
+          <p class="project-total" data-project-total aria-live="polite">Loading projects…</p>
+        </div>
+        <div class="project-list" data-project-list aria-live="polite" aria-busy="true">
+          <p class="state-message">Getting the latest project updates…</p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span class="footer-mark" aria-hidden="true">✦</span>
+        <span>Good work moves forward, together.</span>
+      </footer>
+    </main>
+
+    <script>
+      const projectList = document.querySelector("[data-project-list]");
+      const projectTotal = document.querySelector("[data-project-total]");
+      const totalProjects = document.querySelector("[data-total-projects]");
+      const highPriority = document.querySelector("[data-high-priority]");
+      const needsAttention = document.querySelector("[data-needs-attention]");
+
+      function normalize(value) {
+        return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      }
+
+      function setMetric(element, value) {
+        element.textContent = String(value);
+      }
+
+      function showMessage(title, detail, isError = false) {
+        const message = document.createElement("div");
+        message.className = `state-message${isError ? " state-message-error" : ""}`;
+        const heading = document.createElement("h3");
+        heading.textContent = title;
+        const description = document.createElement("p");
+        description.textContent = detail;
+        message.append(heading, description);
+        projectList.replaceChildren(message);
+      }
+
+      function createProjectCard(project) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+        card.setAttribute("aria-label", `Project: ${project.name}`);
+
+        const cardHeader = document.createElement("div");
+        cardHeader.className = "card-header";
+
+        const name = document.createElement("h3");
+        name.className = "project-name";
+        name.textContent = project.name;
+
+        const status = document.createElement("span");
+        status.className = "status-badge";
+        status.dataset.status = normalize(project.status);
+        status.textContent = project.status;
+        cardHeader.append(name, status);
+
+        const owner = document.createElement("p");
+        owner.className = "project-owner";
+        owner.innerHTML = '<span class="owner-icon" aria-hidden="true">◉</span>';
+        const ownerLabel = document.createElement("span");
+        ownerLabel.textContent = `Owned by ${project.owner}`;
+        owner.append(ownerLabel);
+
+        const activity = document.createElement("div");
+        activity.className = "activity-block";
+        const activityLabel = document.createElement("p");
+        activityLabel.className = "field-label";
+        activityLabel.textContent = "RECENT ACTIVITY";
+        const activityText = document.createElement("p");
+        activityText.className = "activity-text";
+        activityText.textContent = project.recentActivity;
+        activity.append(activityLabel, activityText);
+
+        const cardFooter = document.createElement("div");
+        cardFooter.className = "card-footer";
+        const priority = document.createElement("span");
+        priority.className = "priority-badge";
+        priority.dataset.priority = normalize(project.priority);
+        const priorityLabel = document.createElement("span");
+        priorityLabel.className = "field-label";
+        priorityLabel.textContent = "PRIORITY";
+        const priorityValue = document.createElement("strong");
+        priorityValue.textContent = project.priority;
+        priority.append(priorityLabel, priorityValue);
+        const footerArrow = document.createElement("span");
+        footerArrow.className = "card-arrow";
+        footerArrow.setAttribute("aria-hidden", "true");
+        footerArrow.textContent = "↗";
+        cardFooter.append(priority, footerArrow);
+
+        card.append(cardHeader, owner, activity, cardFooter);
+        return card;
+      }
+
+      function renderProjects(projects) {
+        if (projects.length === 0) {
+          projectTotal.textContent = "No projects yet";
+          setMetric(totalProjects, 0);
+          setMetric(highPriority, 0);
+          setMetric(needsAttention, 0);
+          showMessage("Your portfolio is ready for its first project", "Add project details to project-data.json to see them here.");
+          return;
+        }
+
+        const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+        const hasCompleteData = projects.every((project) =>
+          project && requiredFields.every((field) =>
+            typeof project[field] === "string" && project[field].trim().length > 0
+          )
+        );
+        if (!hasCompleteData) {
+          throw new Error("Project data is missing a required name, owner, status, recentActivity, or priority value.");
+        }
+
+        const highCount = projects.filter((project) => ["high", "urgent"].includes(normalize(project.priority))).length;
+        const attentionCount = projects.filter((project) => ["at-risk", "blocked", "delayed"].includes(normalize(project.status))).length;
+        const cards = projects.map(createProjectCard);
+
+        setMetric(totalProjects, projects.length);
+        setMetric(highPriority, highCount);
+        setMetric(needsAttention, attentionCount);
+        projectTotal.textContent = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
+        projectList.replaceChildren(...cards);
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("./project-data.json");
+          if (!response.ok) {
+            throw new Error(`Could not load project data (HTTP ${response.status}).`);
+          }
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error('Project data must contain a "projects" array.');
+          }
+          renderProjects(data.projects);
+        } catch (error) {
+          projectTotal.textContent = "Unable to load projects";
+          showMessage("We couldn’t load your projects", `${error.message} Check the project-data.json file and reload the dashboard.`, true);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
